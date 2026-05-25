@@ -35,8 +35,8 @@ If you find this work useful, please cite:
 ### Example
 
 <div align=center>
-<img src="./imgs/fig3.png" width="100%"/>
-<img src="./imgs/fig7.png" width="100%"/>
+<img src="fig3.png" width="100%"/>
+<img src="fig7.png" width="100%"/>
 </div>
 
 ### License
