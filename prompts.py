@@ -133,17 +133,7 @@ def RANSAC(sample):
     return [selected_from_A] + negative
 
 
-# def RANSAC():
-#     # 从A中随机挑选一个元素
-#     selected_a = random.choice(negative_prompt)
 
-#     # 从B中随机挑选10个元素（不重复）
-#     selected_b = random.sample(positive_prompt, 10)
-
-#     # 将挑选的元素组合成一个新列表
-#     new_list = [selected_a] + selected_b
-
-#     return new_list
 
 
 
