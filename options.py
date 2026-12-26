@@ -16,7 +16,7 @@ parser.add_argument('--datasets', type=str, default="HSTS")
 #parser.add_argument('--datasets', type=str, default="real-world")
 
 parser.add_argument('--clip', type=bool, default=True)
-parser.add_argument('--num_iter', type=int, default=252)
+parser.add_argument('--num_iter', type=int, default=900)
 parser.add_argument('--learning_rate', type=float, default=0.001)
 
 options = parser.parse_args()
