@@ -19,8 +19,6 @@ TGZID removes haze from a single image without a paired training dataset. It use
 
 ## Visual examples
 
-Click an image to open the original file, or select **GT** to view the clear reference. The HSTS and SOTS outputs are slightly smaller because the model center-crops image dimensions to multiples of 32.
-
 <table>
   <thead>
     <tr><th>Dataset</th><th width="43%">Hazy input</th><th width="43%">TGZID output</th></tr>
@@ -56,18 +54,14 @@ Click an image to open the original file, or select **GT** to view the clear ref
 
 ## Download results
 
-The release includes **632 dehazed images**. Open a link and enter the access code if prompted. The counts below exclude ground truth (GT) images.
+The release includes **632 dehazed images**.
 
-| Dataset | Outputs | Download | Access code | Contents |
-| --- | ---: | --- | :---: | --- |
-| HSTS · synthetic | 10 | [Baidu Netdisk](https://pan.baidu.com/s/1AimYK7S5gIEHsIG08DDCww?pwd=deim) | `deim` | `HSTS_Result/outputs/` and `GT/` |
-| SOTS · outdoor | 500 | [Baidu Netdisk](https://pan.baidu.com/s/1PFspl7rc97x4Pc-XA-VeEQ?pwd=fpr9) | `fpr9` | `SOTS_Result/ouputs/` and `GT/` |
-| SateHaze1K | 90 | [Baidu Netdisk](https://pan.baidu.com/s/1AAajVNr__h8hSxZS2Q1cMQ?pwd=x4qa) | `x4qa` | `SateHaze_thin/` and `SateHaze_moderate/`, 45 each |
-| Fattal’s · real scenes | 32 | [Baidu Netdisk](https://pan.baidu.com/s/1mdwWT9RAZ22vQzomI13mDQ?pwd=siyw) | `siyw` | `Fattal's_Result/` |
-
-The SOTS result folder is spelled `ouputs` in the release. The Fattal’s JPEGs retain the `_input` suffix from the source filenames. They are dehazed outputs.
-
-For the hazy inputs, see [RESIDE Standard](https://sites.google.com/view/reside-dehaze-datasets/reside-standard) for HSTS and SOTS, and [SateHaze1K on Kaggle](https://www.kaggle.com/datasets/xuxingxing233/satehaze1k) for satellite imagery. The [Dubai input](assets/Fattal/input/dubai_input.png) is included for a test without GT.
+| Dataset | Outputs | Download | Access code |
+| --- | ---: | --- | :---: |
+| HSTS · synthetic | 10 | [Baidu Netdisk](https://pan.baidu.com/s/1AimYK7S5gIEHsIG08DDCww?pwd=deim) | `deim` |
+| SOTS · outdoor | 500 | [Baidu Netdisk](https://pan.baidu.com/s/1PFspl7rc97x4Pc-XA-VeEQ?pwd=fpr9) | `fpr9` |
+| SateHaze1K | 90 | [Baidu Netdisk](https://pan.baidu.com/s/1AAajVNr__h8hSxZS2Q1cMQ?pwd=x4qa) | `x4qa` |
+| Fattal’s · real scenes | 32 | [Baidu Netdisk](https://pan.baidu.com/s/1mdwWT9RAZ22vQzomI13mDQ?pwd=siyw) | `siyw` |
 
 ## Environment
 
@@ -143,10 +137,6 @@ TGZID/
 └── output/                       # Created at runtime
 ```
 
-- **HSTS and SOTS Outdoor** use matching `.jpg` names in `synthetic/` and `original/`. When preparing raw SOTS data, match each hazy filename to its GT by the ID before the first underscore. Give each pair a unique shared filename. For example, `0001_0.8_0.2.jpg` and `0001.png` correspond to release ID `0000`.
-- **SateHaze1K** uses a shared ID followed by `-inputs.png` and `-targets.png`. For a split with `hazy/(44).png` and `GT/(44).png`, copy them to `input/44-inputs.png` and `target/44-targets.png`.
-- **Fattal’s** requires only hazy PNG files in `synthetic/`.
-
 ## Quick test
 
 Start with a fresh clone and the two checkpoints. This example runs three optimization steps on the included HSTS pair to check the installation.
@@ -158,8 +148,6 @@ cp -n assets/HSTS/gt/4184.jpg data/HSTS/original/
 python dehazing.py --datasets HSTS --name demo --num_iter 3 --cuda 0
 ```
 
-Open `output/HSTS/demo/4184_final.jpg` to inspect the result. A three-step test checks that the pipeline runs. Use the full iteration budget for evaluation.
-
 To test a real image without GT, use the Dubai example.
 
 ```bash
@@ -170,28 +158,15 @@ python RW_dehazing.py --datasets Fattal --name dubai --num_iter 3 --cuda 0
 
 ## Run the benchmarks
 
-> **Evaluation note**  
-> The public scripts use fixed image counts for averages. In particular, `dehazing.py` sets `img_num = 50` for SOTS Outdoor. For the full 500-image split, set it to `500` or replace the fixed count with `len(glob.glob(hazy_add))` just before the image loop. Check that the count is positive. Ignore aggregate scores from single-image tests.
-
-Populate the folders above, then run the command for the desired dataset. The public scripts default to 252 iterations per image and a learning rate of 0.001. Use `--num_iter` and `--learning_rate` to change them.
+Populate the folders above, then run the command for the desired dataset. The benchmarks use 900 iterations per image and a learning rate of 0.001. Use `--num_iter` and `--learning_rate` to change them.
 
 ```bash
-python dehazing.py --datasets HSTS              --name hsts
-python dehazing.py --datasets SOTS_outdoor      --name outdoor
-python dehazing.py --datasets SateHaze_thin     --name thin
-python dehazing.py --datasets SateHaze_moderate --name moderate
-python RW_dehazing.py --datasets Fattal         --name fattal
+python dehazing.py --datasets HSTS              --name hsts        --num_iter 900
+python dehazing.py --datasets SOTS_outdoor      --name outdoor     --num_iter 900
+python dehazing.py --datasets SateHaze_thin     --name thin        --num_iter 900
+python dehazing.py --datasets SateHaze_moderate --name moderate    --num_iter 900
+python RW_dehazing.py --datasets Fattal         --name fattal      --num_iter 900
 ```
-
-Images are written to `output/<dataset>/<name>/`. Per-run logs go to `log/`. Choose a new `--name` for each run.
-
-| Output suffix | Selection rule |
-| --- | --- |
-| `_final.jpg` | Last iteration |
-| `_PSNR.jpg` and `_SSIM.jpg` | Highest PSNR or SSIM against GT, selected independently |
-| `_niqe.jpg` | Lowest NIQE on real images |
-
-The paired script also uses PSNR history to decide when to refresh text prompts. Use `RW_dehazing.py` for inference without a reference image.
 
 ## Citation
 
@@ -205,3 +180,7 @@ The paired script also uses PSNR history to decide when to refresh text prompts.
   doi       = {10.1109/ICME66108.2026.11791524}
 }
 ```
+
+## Acknowledgments
+
+We thank the authors of [HazeCLIP](https://github.com/Troivyn/HazeCLIP) and [YOLY](https://github.com/XLearning-SCU/2021-IJCV-YOLY) for sharing their research and code with the image dehazing community.
